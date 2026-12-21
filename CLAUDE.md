@@ -27,10 +27,10 @@ This is a flat, single-file AngularJS 1.x CRUD app. The entire frontend is one m
 
 **Controller responsibilities (all in `app.js`):**
 - `loadTasks` — GET /tasks, called on init and after most mutations
-- `addTask` / `deleteTask` / `toggleTask` — POST/DELETE/PUT wrappers that call `loadTasks()` to refresh
+- `addTask` / `deleteTask` — POST/DELETE wrappers that call `loadTasks()` to refresh
+- `toggleTask` — PATCHes only `{ completed }` without reloading; rolls back the checkbox on failure
 - `startEdit` / `cancelEdit` / `saveTask` — inline edit state using `task.editing` and `task._backup` flags stored directly on task objects
 
 **Known intentional bugs** (documented in `app.js` comments — do not silently fix unless asked):
 - BUG 1: `addTask` accepts blank/whitespace titles
 - BUG 2: `addTask` calls `loadTasks()` instead of pushing `response.data`, causing a flicker
-- BUG 3: `toggleTask` calls `loadTasks()` after PUT, discarding unsaved edits on other rows and not rolling back on failure

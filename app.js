@@ -94,28 +94,15 @@ angular.module('taskApp', [])
     };
 
     // ============================================================
-    // TOGGLE — PUT /tasks/:id
-    //
-    // BUG 3 (intentional): The checkbox is bound to task.completed
-    //   via ng-model, so clicking it mutates the object BEFORE this
-    //   function runs. We then call loadTasks() immediately after
-    //   the PUT, which re-fetches from the server and overwrites
-    //   the locally-mutated value — causing a visible flicker and
-    //   also discarding any inline edit that may be in progress on
-    //   another row.
-    //   Additionally, if the PUT request fails we never roll back
-    //   the local checkbox state.
-    //   Fix: use $http.patch with only {completed: !task.completed},
-    //   update the local object on success, and skip loadTasks().
+    // TOGGLE — PATCH /tasks/:id
+    // ng-model has already flipped task.completed, so we PATCH only
+    // that field (never client-only flags like editing/_backup) and
+    // keep the local object as-is. On failure, roll the checkbox back.
     // ============================================================
     $scope.toggleTask = function(task) {
-      // task.completed is already flipped by ng-model at this point
-      $http.put(API + '/' + task.id, task)
-        .then(function() {
-          // BUG 3 — unnecessary full reload; overwrites unsaved edits
-          $scope.loadTasks();
-        })
+      $http.patch(API + '/' + task.id, { completed: task.completed })
         .catch(function() {
+          task.completed = !task.completed;
           $scope.error = 'Failed to update task.';
         });
     };

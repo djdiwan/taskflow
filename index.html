@@ -81,13 +81,13 @@
 
           <!--
             ng-model on a checkbox binds to task.completed (boolean).
-            Clicking immediately mutates the object — which is the
-            root cause of BUG 3 in toggleTask().
+            ng-change (not ng-click) runs after ng-model has updated,
+            so toggleTask() sees the new value.
           -->
           <input
             type="checkbox"
             ng-model="task.completed"
-            ng-click="toggleTask(task)"
+            ng-change="toggleTask(task)"
           />
         </span>
 
